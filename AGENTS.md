@@ -8,21 +8,25 @@ A Windows Forms PDF viewer and manipulation tool (2017): fast viewing through th
 
 ## Layout
 
-- `pdfman.csproj` / `pdfman.sln`: an old-style (non-SDK) project, `TargetFrameworkVersion` v4.8, `OutputType` WinExe.
+- `pdfman.csproj` / `pdfman.sln`: an SDK-style project, `net48`, `OutputType` WinExe with `UseWindowsForms`. Assembly attributes stay in `Properties/AssemblyInfo.cs` (`GenerateAssemblyInfo` is off).
 - `pdfman.cs` is the main form, `pdfmandlp.cs` the reorder dialog, `InputDialog.cs` a prompt, `OrderingUtil.cs` the page-order logic.
-- PDF manipulation uses `iTextSharp-LGPL` 4.1.6 from `packages.config`, referenced by `HintPath` into the git-ignored `packages/` folder (restore with NuGet's `packages.config` restore, for example Visual Studio).
-- Rendering uses Adobe's `AcroPDFLib` through two `COMReference` items, so Adobe Acrobat Reader must be installed. The interop assemblies `Solution Items/AxInterop.AcroPDFLib.dll` and `Interop.AcroPDFLib.dll` are tracked in the repo and copied to the output as content.
+- PDF manipulation uses the `iTextSharp-LGPL` 4.1.6 NuGet package (`PackageReference`; restore is automatic).
+- Rendering uses Adobe Acrobat Reader's ActiveX control (`AcroPDFLib`), so Acrobat Reader must be installed to run the app. The interop assemblies `Solution Items/Interop.AcroPDFLib.dll` and `AxInterop.AcroPDFLib.dll` (generated earlier with tlbimp/aximp) are tracked in the repo and referenced by `HintPath`, because the dotnet CLI cannot run `COMReference`. If Adobe ever changes the type library, regenerate them on Windows with `tlbimp`/`aximp`.
 
 ## Building
 
-Builds only on Windows with Visual Studio (or its MSBuild) and the .NET Framework 4.8 developer pack.
+```sh
+dotnet build pdfman.csproj -c Release
+```
 
-Verified on macOS (2026-12-20): `dotnet build pdfman.csproj` fails with MSB3644 (no .NET Framework 4.8 reference assemblies). Converting the project to SDK style with the `Microsoft.NETFramework.ReferenceAssemblies` package would fix that part, but the `COMReference` items still need Windows and a registered Acrobat type library (unverified on .NET SDK builds). Tracked as workspace item 24b.
+Builds on any OS with the .NET SDK (verified on macOS with SDK 10.0.405, 2026-12-20: 0 warnings, 0 errors); the .NET Framework 4.8 reference assemblies come in automatically. Output goes to `bin/<Configuration>/net48/`. Running the app needs Windows with .NET Framework 4.8 and Acrobat Reader.
+
+On the SMB share, pass `-m:1` if a parallel build hits a file lock.
 
 There are no tests and no CI workflow.
 
 ## Landing and releases
 
-- Default branch `main`. Work on a branch, open a PR and merge it; with no CI, a Windows build is the check.
+- Default branch `main`. Work on a branch, open a PR and merge it; with no CI, `dotnet build` is the check, and a run on Windows for UI changes.
 - There are no releases. If one is ever published, its assets must carry a GitHub artifact attestation as the root `AGENTS.md` describes, and tag only when I say so.
-- Before redistributing anything, check that Adobe's terms allow shipping the AcroPDFLib interop assemblies publicly (workspace item 24b).
+- Before redistributing anything, check that Adobe's terms allow shipping the AcroPDFLib interop assemblies publicly (workspace item 24p).
