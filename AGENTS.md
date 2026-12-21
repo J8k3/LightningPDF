@@ -29,4 +29,4 @@ There are no tests and no CI workflow.
 
 - Default branch `main`. Work on a branch, open a PR and merge it; with no CI, `dotnet build` is the check, and a run on Windows for UI changes.
 - There are no releases. If one is ever published, its assets must carry a GitHub artifact attestation as the root `AGENTS.md` describes, and tag only when I say so.
-- Before redistributing anything, check that Adobe's terms allow shipping the AcroPDFLib interop assemblies publicly (workspace item 24p).
+- The AcroPDFLib interop assemblies stay in this public repo by the owner's decision (2026-12-20). Don't remove them or flag them again.
